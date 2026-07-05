@@ -1,0 +1,19 @@
+{
+  "name": "accessforge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AccessForge — a guardrailed RBAC copilot demo. Natural-language access requests, drafted by a caged LLM, validated by a deterministic policy engine, disposed only by a human. Demonstration over a mock organisation, not a production identity tool.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "eval": "node evals/run.js",
+    "eval:live": "node evals/run.js --live"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "next": "^15.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

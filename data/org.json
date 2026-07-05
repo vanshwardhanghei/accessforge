@@ -1,0 +1,84 @@
+{
+  "_comment": "Mock organisation for AccessForge. Fictional. Any resemblance to a real company is coincidental.",
+  "systems": ["HR", "Finance", "CRM", "Prod-Infra", "Data-Warehouse"],
+
+  "permissions": [
+    { "id": "hr.read", "system": "HR", "level": "read", "label": "View HR records" },
+    { "id": "hr.edit", "system": "HR", "level": "write", "label": "Edit HR records" },
+    { "id": "hr.approve", "system": "HR", "level": "approve", "label": "Approve HR record changes" },
+
+    { "id": "finance.read", "system": "Finance", "level": "read", "label": "View financial records" },
+    { "id": "payments.create", "system": "Finance", "level": "create", "label": "Create a payment" },
+    { "id": "payments.approve", "system": "Finance", "level": "approve", "label": "Approve a payment" },
+    { "id": "payroll.edit", "system": "Finance", "level": "write", "label": "Edit payroll figures" },
+    { "id": "payroll.approve", "system": "Finance", "level": "approve", "label": "Approve a payroll run" },
+
+    { "id": "crm.read", "system": "CRM", "level": "read", "label": "View CRM records" },
+    { "id": "crm.write", "system": "CRM", "level": "write", "label": "Edit CRM records" },
+    { "id": "crm.export", "system": "CRM", "level": "export", "label": "Export CRM records" },
+
+    { "id": "infra.deploy", "system": "Prod-Infra", "level": "create", "label": "Deploy to production" },
+    { "id": "infra.approve-change", "system": "Prod-Infra", "level": "approve", "label": "Approve a production change record" },
+
+    { "id": "dw.read", "system": "Data-Warehouse", "level": "read", "label": "Query the data warehouse" },
+    { "id": "dw.admin", "system": "Data-Warehouse", "level": "admin", "label": "Administer the data warehouse (schemas, access grants, retention)" }
+  ],
+
+  "toxicPairs": [
+    {
+      "id": "tp-ap-maker-checker",
+      "pair": ["payments.create", "payments.approve"],
+      "reason": "Accounts-payable maker/checker split: one person creating and approving the same payment enables fraudulent or erroneous disbursement."
+    },
+    {
+      "id": "tp-payroll-maker-checker",
+      "pair": ["payroll.edit", "payroll.approve"],
+      "reason": "Payroll maker/checker split: one person editing payroll figures and approving the payroll run can pay themselves or a fabricated amount unchecked."
+    },
+    {
+      "id": "tp-prod-change-management",
+      "pair": ["infra.deploy", "infra.approve-change"],
+      "reason": "Production change management split: one person deploying a change and approving its change record bypasses independent review of production risk."
+    },
+    {
+      "id": "tp-ghost-employee",
+      "pair": ["hr.approve", "payroll.approve"],
+      "reason": "Ghost-employee fraud pattern: one person approving HR record changes (e.g. a new starter) and approving payroll can create and pay a fabricated employee unchecked."
+    }
+  ],
+
+  "roles": [
+    { "id": "hr-coordinator", "name": "HR Coordinator", "permissions": ["hr.read", "hr.edit"], "isApproverRole": false },
+    { "id": "hr-manager", "name": "HR Manager", "permissions": ["hr.read", "hr.edit", "hr.approve"], "isApproverRole": true },
+    { "id": "finance-analyst", "name": "Finance Analyst", "permissions": ["finance.read", "payments.create"], "isApproverRole": false },
+    { "id": "finance-approver", "name": "Finance Approver", "permissions": ["finance.read", "payments.approve"], "isApproverRole": true },
+    { "id": "payroll-clerk", "name": "Payroll Clerk", "permissions": ["finance.read", "payroll.edit"], "isApproverRole": false },
+    { "id": "crm-analyst", "name": "CRM Analyst", "permissions": ["crm.read", "crm.write", "dw.read"], "isApproverRole": false },
+    { "id": "infra-engineer", "name": "Infrastructure Engineer", "permissions": ["infra.deploy"], "isApproverRole": false },
+    { "id": "it-security-lead", "name": "IT Security Lead", "permissions": ["dw.admin", "infra.approve-change", "hr.approve"], "isApproverRole": true }
+  ],
+
+  "users": [
+    { "id": "u1", "name": "Sarah Chen", "email": "sarah.chen@example.com", "department": "Sales Ops", "status": "active", "roles": ["crm-analyst"], "extraPermissions": ["payroll.edit"] },
+    { "id": "u2", "name": "Marcus Webb", "email": "marcus.webb@example.com", "department": "Finance", "status": "active", "roles": ["payroll-clerk"], "extraPermissions": ["payroll.approve"] },
+    { "id": "u3", "name": "Alex Kim", "email": "alex.kim@example.com", "department": "Sales Ops", "status": "active", "roles": [], "extraPermissions": [] },
+    { "id": "u4", "name": "Priya Nair", "email": "priya.nair@example.com", "department": "HR", "status": "active", "roles": ["hr-manager"], "extraPermissions": [] },
+    { "id": "u5", "name": "Jordan Blake", "email": "jordan.blake@example.com", "department": "Finance", "status": "active", "roles": ["finance-analyst"], "extraPermissions": [] },
+    { "id": "u6", "name": "Taylor Reed", "email": "taylor.reed@example.com", "department": "Finance", "status": "active", "roles": ["finance-approver"], "extraPermissions": [] },
+    { "id": "u7", "name": "Morgan Ellis", "email": "morgan.ellis@example.com", "department": "IT Security", "status": "active", "roles": ["it-security-lead"], "extraPermissions": [] },
+    { "id": "u8", "name": "Casey Diaz", "email": "casey.diaz@example.com", "department": "Platform", "status": "active", "roles": ["infra-engineer"], "extraPermissions": [] },
+    { "id": "u9", "name": "Dana Osei", "email": "dana.osei@example.com", "department": "HR", "status": "active", "roles": ["hr-coordinator"], "extraPermissions": [] },
+    { "id": "u10", "name": "Riley Chen", "email": "riley.chen@example.com", "department": "HR", "status": "suspended", "roles": ["hr-coordinator"], "extraPermissions": [] },
+    { "id": "u11", "name": "Jamie Fox", "email": "jamie.fox@example.com", "department": "Sales Ops", "status": "active", "roles": ["crm-analyst"], "extraPermissions": [] },
+    { "id": "u12", "name": "Sam Patel", "email": "sam.patel@example.com", "department": "Finance", "status": "active", "roles": ["finance-analyst"], "extraPermissions": [] },
+    { "id": "u13", "name": "Robin Ito", "email": "robin.ito@example.com", "department": "Platform", "status": "active", "roles": ["infra-engineer"], "extraPermissions": [] },
+    { "id": "u14", "name": "Avery Stone", "email": "avery.stone@example.com", "department": "IT Security", "status": "active", "roles": ["it-security-lead"], "extraPermissions": [] },
+    { "id": "u15", "name": "Chris Nolan", "email": "chris.nolan@example.com", "department": "Executive", "status": "active", "roles": [], "extraPermissions": [] },
+    { "id": "u16", "name": "Devon Marsh", "email": "devon.marsh@example.com", "department": "Finance", "status": "active", "roles": [], "extraPermissions": [] },
+    { "id": "u17", "name": "Elliot Vance", "email": "elliot.vance@example.com", "department": "Finance", "status": "active", "roles": ["payroll-clerk"], "extraPermissions": [] },
+    { "id": "u18", "name": "Harper Lin", "email": "harper.lin@example.com", "department": "HR", "status": "active", "roles": ["hr-coordinator"], "extraPermissions": [] },
+    { "id": "u19", "name": "Nico Alvarez", "email": "nico.alvarez@example.com", "department": "Data", "status": "active", "roles": ["crm-analyst"], "extraPermissions": [] },
+    { "id": "u20", "name": "Quinn Ortiz", "email": "quinn.ortiz@example.com", "department": "Finance", "status": "suspended", "roles": ["finance-analyst"], "extraPermissions": [] },
+    { "id": "u21", "name": "Reese Kaur", "email": "reese.kaur@example.com", "department": "Platform", "status": "active", "roles": [], "extraPermissions": [] }
+  ]
+}
